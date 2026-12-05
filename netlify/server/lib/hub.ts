@@ -21,7 +21,7 @@ export function listeners(channel: string): number {
   return channels.get(channel)?.size || 0;
 }
 
-export function subscribe(channel: string, req: Request, initial?: { event: string; data: unknown }): Response {
+export function subscribe(channel: string, req: Request, initial?: { event: string; data: unknown }, hooks: { open?: () => void; close?: () => void } = {}): Response {
   let cleanup = () => {};
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -30,6 +30,7 @@ export function subscribe(channel: string, req: Request, initial?: { event: stri
       if (!set) channels.set(channel, (set = new Set()));
       set.add(send);
       send("retry: 3000\n: connected\n\n");
+      let closed = false;
       if (initial) send("event: " + initial.event + "\ndata: " + JSON.stringify(initial.data) + "\n\n");
       const beat = setInterval(() => {
         try {
@@ -39,14 +40,22 @@ export function subscribe(channel: string, req: Request, initial?: { event: stri
         }
       }, 20_000);
       cleanup = () => {
+        if (closed) return;
+        closed = true;
         clearInterval(beat);
         set!.delete(send);
         if (set!.size === 0) channels.delete(channel);
         try {
           controller.close();
         } catch {}
+        try {
+          hooks.close?.();
+        } catch {}
       };
       req.signal.addEventListener("abort", cleanup);
+      try {
+        hooks.open?.();
+      } catch {}
     },
     cancel() {
       cleanup();

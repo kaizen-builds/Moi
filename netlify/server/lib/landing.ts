@@ -8,6 +8,8 @@ const enc = (svg: string) => encodeURIComponent(svg).replace(/'/g, "%27").replac
 
 const CSS = `
 ${BOX_CSS}
+.scene .wbar{display:none}
+.scene .win{border-radius:.5em}
 html{scroll-behavior:smooth}
 .top.fx{position:fixed;left:0;right:0;top:0;z-index:30;max-width:none;padding:12px 18px;pointer-events:none}
 .top.fx>*{pointer-events:auto}
@@ -38,7 +40,7 @@ html{scroll-behavior:smooth}
 .codeflip{position:absolute;left:50%;top:calc(var(--s)*1.5);transform:translateX(-50%) rotate(-3deg);background:#fff;padding:12px 18px 12px 34px;clip-path:polygon(0 18px,18px 0,100% 0,100% 100%,0 100%);box-shadow:0 14px 26px -12px rgba(16,26,58,.6);z-index:3;opacity:0;will-change:opacity,transform;white-space:nowrap}
 .codeflip:before{content:"";position:absolute;left:13px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--tissue);box-shadow:inset 0 1px 2px rgba(16,26,58,.4)}
 .codeflip small{display:block;font:600 12px/1.2 var(--sans);color:var(--muted)}
-.codeflip b{font:700 clamp(22px,6.4vw,30px)/1.15 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+.codeflip b{font:italic 700 clamp(24px,7vw,32px)/1.15 var(--serif);font-variant-numeric:tabular-nums}
 .hint{position:absolute;left:50%;bottom:calc(var(--s)*.02 + 70px);transform:translateX(-50%);color:var(--muted);font-size:14px;z-index:4;pointer-events:none;display:none}
 .finale{padding:12vh 20px 8vh;display:grid;gap:44px;justify-items:center;text-align:center;background:var(--tissue);position:relative;z-index:3}
 .finale h2{font-size:clamp(34px,9vw,58px);line-height:1.05;max-width:10em}
@@ -67,69 +69,61 @@ html{scroll-behavior:smooth}
 export function landing(nonce: string): string {
   const themes = THEME_IDS.map((id) => ({ id, pbg: THEMES[id].bg, img: `url(data:image/svg+xml,${enc(THEMES[id].svg)})`, rib: THEMES[id].rib || "#D62839" }));
   const box = boxHtml({
-    winTag: `<span id="winfor">Secret Santa</span>`,
+    winTag: `<span id="winfor">From Tunde</span>`,
     winBody: `<b id="winh"></b><u></u><u></u>`,
-    winUrl: "moi",
+    winUrl: "",
   });
-  const tagInput = (id: string) => `<label for="${id}">Group name</label><input id="${id}" name="name" maxlength="40" autocomplete="off" placeholder="Family 2026">`;
-  const body = `
-<header class="top fx"><a class="logo" href="/">Moi</a><nav class="nav"><a class="link" href="#code">Have a code?</a><a class="btn small" href="#make">Start a Secret Santa</a></nav></header>
+  const tagInput = (id: string) => `<label for="${id}">This gift is for</label><input id="${id}" name="to" maxlength="30" autocomplete="off" placeholder="Their name">`;
+  const body = `<header class="top fx"><a class="logo" href="/">Moi</a><nav class="nav"><a class="btn small" href="#make">Wrap a gift</a></nav></header>
 <section class="story" id="story" aria-label="How it works">
- <div class="pin" id="pin" style="${esc(paperVars("confetti"))}">
+ <div class="pin" id="pin">
   <div class="slots">
-   <div class="slot" id="s0"><h1>Secret Santa nobody can peek at.</h1><p>Share one code. Everyone unwraps their match on their own phone.</p></div>
-   <div class="slot" id="s1"><h2>Everyone adds ideas.</h2><p>People join with just a name and add a few gift ideas. No accounts, no apps.</p></div>
-   <div class="slot" id="s2"><h2>One tap draws the names.</h2><p>Nobody can draw themselves, and even the organizer can't peek.</p></div>
-   <div class="slot" id="s3"><h2>Open them together. 3, 2, 1.</h2><p>Everyone holds to unwrap, and the host can start a countdown so every phone reveals at once.</p></div>
+   <div class="slot" id="s0"><h1>One gift, wrapped by everyone.</h1><p>Each friend adds a layer. They unwrap them one by one, and you all watch it happen live.</p></div>
+   <div class="slot" id="s1"><h2>Every friend adds a layer.</h2><p>A note, a memory, an inside joke. Nobody sees the others' until it's opened.</p></div>
+   <div class="slot" id="s2"><h2>It stays sealed until the moment.</h2><p>Send it now, or set it to open on their birthday at 9am. It won't open a second early.</p></div>
+   <div class="slot" id="s3"><h2>Then everyone watches them open it.</h2><p>Every phone lights up as each layer comes off, and their reactions fly back to you.</p></div>
   </div>
   <div class="stage" id="stage">
    ${box}
-   <form class="cta" id="cta" action="/santa/new" method="get">
-     <input type="hidden" name="theme" id="theme" value="confetti">
+   <form class="cta" id="cta" action="/make" method="get">
      <div class="bigtag" id="tagwrap">${tagInput("to")}</div>
-     <button class="btn" id="go" type="submit">Start a Secret Santa</button>
+     <button class="btn" id="go" type="submit">Wrap a gift together</button>
    </form>
-   <div class="codeflip" id="codeflip" aria-hidden="true"><small>Gift code</small><b id="codeText">--------</b></div>
+   <div class="codeflip" id="codeflip" aria-hidden="true"><small id="flipk">Layer from</small><b id="codeText">Tunde</b></div>
   </div>
   <div class="hint" id="hint">Scroll to see how it works</div>
  </div>
 </section>
 <section class="finale" id="make">
- <h2>Ready to draw names?</h2>
- <form class="row" action="/santa/new" method="get">
-   <input type="hidden" name="theme" id="theme2" value="confetti">
-   <div class="ft"><label for="to2">Group name</label><input id="to2" name="name" maxlength="40" autocomplete="off" placeholder="Family 2026"></div>
-   <button class="btn" id="go2" type="submit">Start a Secret Santa</button>
+ <h2>Who deserves a gift from everyone?</h2>
+ <form class="row" action="/make" method="get">
+   <div class="ft">${tagInput("to2")}</div>
+   <button class="btn" id="go2" type="submit">Wrap a gift together</button>
  </form>
- <div class="codebox" id="code">
-   <h2 style="font-size:26px">Joining a group?</h2>
-   <p>Type the 8 letters and numbers the organizer sent.</p>
-   <form action="/join" method="get"><input name="code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" aria-label="Group code" required><button class="btn" type="submit">Join group</button></form>
- </div>
- <p class="fine" style="padding:0">No accounts, no apps, no peeking. Not even the organizer sees who got whom. Built on Netlify Server for Netlify Unwrapped.</p>
+ <p class="fine" style="padding:0;max-width:30em;color:var(--muted)">Birthdays, Christmas, a goodbye, a thank-you. No accounts, no apps, no money. Built on Netlify Server for Netlify Unwrapped.</p>
 </section>`;
 
   const script = `
 ${HELPERS}
-var THEMES=${JSON.stringify(themes)};var ORDER=[0,1,2,3,4,5,0];
+var THEMES=${JSON.stringify(themes)};var ORDER=[0,1,2,3,4,5,0];var OPEN=Date.now()+2*864e5+3*36e5+1440e3;
 var story=$("#story"),pin=$("#pin"),stage=$("#stage"),scene=$(".scene"),tag=$("#tagwrap"),cta=$("#cta"),flip=$("#codeflip"),hint=$("#hint");
 var slots=[$("#s0"),$("#s1"),$("#s2"),$("#s3")];
-var to=$("#to"),to2=$("#to2"),th=$("#theme"),th2=$("#theme2"),go=$("#go"),go2=$("#go2"),winfor=$("#winfor"),winh=$("#winh");
+var to=$("#to"),to2=$("#to2"),go=$("#go"),go2=$("#go2"),winfor=$("#winfor"),winh=$("#winh"),flipk=$("#flipk"),flipv=$("#codeText");
+var NAMES=["Tunde","Mia","Kofi","Lena","Sam","Priya","You"];
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function clamp(x){return x<0?0:x>1?1:x;}
 function seg(p,a,b){return clamp((p-a)/(b-a));}
 function easeOut(t){return 1-Math.pow(1-t,3);}
-var CH="23456789ABCDEFGHJKMNPQRSTUVWXYZ",FINAL="";for(var i=0;i<8;i++){FINAL+=CH[Math.floor(Math.random()*CH.length)];if(i===3)FINAL+="-";}
+
 var name="";
 function nm(){return name||"Sam";}
-function sync(src){name=src.value.trim();if(src!==to)to.value=src.value;if(src!==to2)to2.value=src.value;var n=name;go2.textContent=go.textContent;update();}
+function sync(src){name=src.value.trim();if(src!==to)to.value=src.value;if(src!==to2)to2.value=src.value;update();}
 to.addEventListener("input",function(){sync(to);});to2.addEventListener("input",function(){sync(to2);});
 var cur=-1,popT;
-function setTheme(i){if(i===cur)return;var first=cur===-1;cur=i;var t=THEMES[i];[pin].forEach(function(el){el.style.setProperty("--pbg",t.pbg);el.style.setProperty("--pimg",t.img);el.style.setProperty("--rib",t.rib);});th.value=t.id;th2.value=t.id;if(!first){scene.style.setProperty("--pop","1.06");clearTimeout(popT);popT=setTimeout(function(){scene.style.setProperty("--pop","1");},140);}}
+function setTheme(i){if(i===cur)return;var first=cur===-1;cur=i;var t=THEMES[i];[pin].forEach(function(el){el.style.setProperty("--pbg",t.pbg);el.style.setProperty("--pimg",t.img);el.style.setProperty("--rib",t.rib);});flipv.textContent=NAMES[i]||"You";if(!first){scene.style.setProperty("--pop","1.06");clearTimeout(popT);popT=setTimeout(function(){scene.style.setProperty("--pop","1");},140);}}
 scene.style.transition="none";
 var cube=$(".cube");cube.style.transition="transform .22s cubic-bezier(.3,1.6,.5,1)";
-var flipped=false,ft;
-function runFlip(){if(flipped)return;flipped=true;var i=0;clearInterval(ft);ft=setInterval(function(){var s="";for(var k=0;k<FINAL.length;k++){s+=k<i?FINAL[k]:(FINAL[k]==="-"?"-":CH[Math.floor(Math.random()*CH.length)]);}$("#codeText").textContent=s;i++;if(i>FINAL.length){clearInterval(ft);$("#codeText").textContent=FINAL;}},65);}
+
 var mx=0;
 if(!reduce)window.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"){mx=(e.clientX/innerWidth-.5)*18;schedule();}});
 var raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(function(){raf=0;update();});}
@@ -138,15 +132,15 @@ function update(){
   var p;
   if(reduce){p=0.9;}else{var r=story.getBoundingClientRect(),tot=story.offsetHeight-innerHeight;p=tot>0?clamp(-r.top/tot):0;}
   var idx=Math.min(ORDER.length-1,Math.floor(seg(p,.02,.30)*ORDER.length));
-  setTheme(reduce?0:ORDER[idx]);
+  setTheme(reduce?0:ORDER[Math.min(ORDER.length-1,Math.floor(seg(p,.10,.31)*ORDER.length))]);
   if(!reduce){
     setSlot(slots[0],1-seg(p,.04,.11));
     setSlot(slots[1],seg(p,.10,.16)*(1-seg(p,.27,.32)));
     setSlot(slots[2],seg(p,.31,.37)*(1-seg(p,.52,.57)));
     setSlot(slots[3],seg(p,.55,.62));
     var tv=1-seg(p,.03,.09);cta.style.opacity=tv;cta.style.transform="translateY("+((1-tv)*24)+"px)";cta.style.visibility=tv<.02?"hidden":"visible";
-    var cv=seg(p,.31,.37)*(1-seg(p,.52,.57));flip.style.opacity=cv;flip.style.transform="translateX(-50%) translateY("+((1-cv)*26)+"px) rotate(-3deg)";
-    if(p>.31&&p<.56)runFlip();else if(p<.28)flipped=false;
+    var cv=seg(p,.11,.16)*(1-seg(p,.52,.57));flip.style.opacity=cv;flip.style.transform="translateX(-50%) translateY("+((1-cv)*26)+"px) rotate(-3deg)";
+    if(p>.31){flipk.textContent="Opens in";var ms=OPEN-Date.now()-Math.round((p-.31)*4e6),s=Math.max(0,Math.floor(ms/1000));flipv.textContent=Math.floor(s/86400)+"d "+String(Math.floor(s%86400/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}else{flipk.textContent="Layer from";flipv.textContent=NAMES[Math.max(0,cur)]||"You";}
     hint.style.opacity=1-seg(p,0,.03);
   }
   var shake=reduce?0:seg(p,.55,.63)*(1-seg(p,.66,.70));
@@ -154,10 +148,10 @@ function update(){
   var lift=reduce?1:easeOut(seg(p,.64,.80)),rise=reduce?1:easeOut(seg(p,.76,.93));
   var yaw=-28+(reduce?0:16*p)+mx;
   var st=scene.style;st.setProperty("--yaw",yaw+"deg");st.setProperty("--lift",lift);st.setProperty("--rise",rise);st.setProperty("--rock",rock+"deg");st.setProperty("--bow",bow+"deg");
-  var full="You got Alex!",n=Math.round(full.length*seg(p,.82,.95));winh.textContent=full.slice(0,reduce?full.length:n);
+  var full="Happy birthday!",n=Math.round(full.length*seg(p,.82,.95));winh.textContent=full.slice(0,reduce?full.length:n);
 }
 window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);
 update();
 `;
-  return shell({ title: "Moi: Secret Santa that nobody can peek at", body, script, nonce, bodyAttrs: "", extraCss: CSS } as any);
+  return shell({ title: "Moi: one gift, wrapped by everyone", body, script, nonce, bodyAttrs: "", extraCss: CSS } as any);
 }

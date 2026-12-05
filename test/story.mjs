@@ -9,7 +9,7 @@ const errs = [];
 page.on("console", (m) => { if (["error","warning"].includes(m.type())) errs.push(m.text()); });
 page.on("pageerror", (e) => errs.push("PAGEERROR " + e.message));
 await page.goto(B + "/", { waitUntil: "networkidle" });
-await page.fill("#to", "Sam");
+await page.fill("#to", "Ada");
 const total = await page.evaluate(() => document.getElementById("story").offsetHeight - innerHeight);
 for (const p of [0, .1, .22, .4, .6, .72, .85, .95]) {
   await page.evaluate((y) => window.scrollTo(0, y), Math.round(total * p));

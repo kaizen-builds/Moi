@@ -1,33 +1,44 @@
-# Moi: Secret Santa that nobody can peek at
+# Moi: one gift, wrapped by everyone
 
-Start a group, share one code, and everyone joins with just a name. Each person adds a few gift ideas.
-One tap draws the names, and nobody can see who got whom, not even the organizer. Everyone holds to
-unwrap a 3D box with their match inside, and can ask their giftee questions without giving themselves away.
+Moi is a group gift you open live. One person starts a gift for someone. Friends each add a layer: a short note, a memory, an inside joke. The person it's for unwraps the layers one at a time, and everyone who wrapped one watches it happen on their own phone, with reactions flying back.
 
-Built on **Netlify Server** for Netlify Unwrapped 2026 (Week 1: gifting or games).
+Built for **Netlify Unwrapped 2026, week 1** on **Netlify Server**.
+
+## How it works
+
+1. **Start a gift.** Name who it's for, pick the occasion, write the first layer. Yours is always opened last, as the heart of the gift.
+2. **Friends add layers.** Share one invite link. Each friend picks a note, an emoji and their own wrapping paper. Nobody sees anyone else's note until it's opened.
+3. **Send it.** Right away, or set it to open at a time (their birthday at 9am). The server won't open it a second early.
+4. **Unwrap, live.** The recipient holds to tear off each layer; the 3D box re-wraps in the next friend's paper. Every friend's page shows "Ada is here", then each layer as it comes off, her emoji reactions, and finally her thank-you.
+
+No accounts, no apps, no money.
 
 ## How it uses Netlify Server
-One long-running server holds every open connection in memory. When someone joins, the organizer's lobby
-updates live. When the organizer draws, every phone flips to the unwrap step in the same moment. The server
-does the draw itself (one single cycle, so nobody draws themselves) and only ever sends each person their own
-match, after they unwrap it. It also handles anonymous two-way questions between a Santa and their giftee, a "reveal together" countdown that reaches every phone at the same moment so every box opens at once,
-stops a group at 30 people even when 45 join at once, and rate-limits abuse.
 
-## Run it locally (no Netlify account needed)
-    npm run dev:local     # http://localhost:8888, data in .data/db.json
-    npm test              # 4 phones: join, draw, unwrap, ask, answer (needs Playwright)
-    npm run attack        # 30 abuse checks against a running server
+Moi needs a server that stays up and keeps connections open, which is what Netlify Server is:
+
+- **Live presence and moments.** Every friend's page and the recipient's page hold a Server-Sent Events connection. When the recipient opens the link, unwraps a layer, reacts or says thanks, the server pushes it to every open phone at once. The recipient also sees how many friends are watching right now.
+- **The rules live on the server.** Layer order (shuffled, organizer last), the unlock time, "open in order", "no layers after it's sent", and who may send it are all enforced server-side, so the surprise can't be spoiled from the browser.
+- **In-memory state with durable storage.** Live connections and rate limits sit in memory; gifts are written through to Netlify Blobs.
+
+It's a single file entry (`netlify/server/index.ts`) with zero runtime dependencies.
+
+## Privacy and safety
+
+- Notes are plain text only. Links are refused, and everything is escaped on output. Pages send a strict Content-Security-Policy with a per-request nonce.
+- Each friend gets a private token (only its hash is stored). The recipient link is a separate long random key that only the organizer sees.
+- Rate limits per IP, blocking after repeated bad link guesses, and a 16 KB body cap.
+
+## Run it locally
+
+```
+npm run dev:local      # http://localhost:8888
+npm test               # end-to-end: 4 phones, a full live unwrap (Playwright)
+npm run attack         # 25 abuse checks
+```
 
 ## Deploy
-Needs Node 24 (set in netlify.toml). From this folder:
 
-    npx -y netlify-cli deploy --prod
+Pushes to `main` deploy to Netlify automatically. Check `/api/health`: it should say `"store":"blobs"`.
 
-After the first deploy, open `/api/health`. It should say `"store":"blobs"`. If it says `"file"`, group data
-will not survive a restart.
-
-## Notes
-- Pages are server-rendered with a per-request CSP nonce. All names and wishlists are escaped, and links are blocked.
-- Keys are stored as SHA-256 hashes and compared in constant time.
-- `netlify/server/lib/` also still holds the earlier Gift Drop code (one code, many openings). It is not linked from the app.
-- `test/legacy/` holds the test suites for that earlier version.
+The earlier Secret Santa and Gift Drop code is still in the repo but isn't linked from the site.

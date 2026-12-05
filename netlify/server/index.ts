@@ -11,6 +11,7 @@ import { builder, giver, messagePage, FAVICON } from "./lib/ui.ts";
 import { landing } from "./lib/landing.ts";
 import { unwrap } from "./lib/unwrap.ts";
 import { santaRoute } from "./lib/santa.ts";
+import { bundleRoute } from "./lib/bundle.ts";
 import {
   HttpError, b64url, sha, safeEqual, makeCode, normalizeCode, prettyCode, json, readJson,
   slugify, clientIp, secHeaders,
@@ -96,9 +97,11 @@ async function route(req: Request, context: any): Promise<Response> {
 
   /* ---------- static-ish ---------- */
   if (path === "/favicon.svg") return new Response(FAVICON, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
-  if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /s/\nDisallow: /g/\nDisallow: /open/\nDisallow: /r/\nDisallow: /j/\n", { headers: { "content-type": "text/plain" } });
+  if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /s/\nDisallow: /g/\nDisallow: /open/\nDisallow: /r/\nDisallow: /j/\nDisallow: /g/\nDisallow: /add/\nDisallow: /for/\n", { headers: { "content-type": "text/plain" } });
   if (path === "/api/health") return json({ ok: true, store: await backendName() });
 
+  const br = await bundleRoute({ req, path, method, ip, nonce, url, page, msg });
+  if (br) return br;
   const sr = await santaRoute({ req, path, method, ip, nonce, url, page, msg });
   if (sr) return sr;
 

@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "netlify dev",
     "dev:local": "tsx dev/server.ts",
-    "attack": "node test/santa-attack.mjs",
-    "test": "node test/santa.mjs"
+    "attack": "node test/gift-attack.mjs",
+    "test": "node test/gift.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^10.0.0"

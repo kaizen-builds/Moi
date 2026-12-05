@@ -175,3 +175,35 @@ export const getRoomByCode = async (code: string) => {
 };
 export const indexRoomCode = (code: string, id: string) => write("rcode:" + code, id);
 export const roomCodeExists = async (code: string) => !!(await read("rcode:" + code));
+
+/* ---------- Group gift: one gift, a layer from each friend ---------- */
+export type Layer = {
+  id: string;
+  from: string;
+  text: string;
+  emoji: string;
+  paper: string;
+  tokenHash: string;
+  at: number;
+  reaction?: string;
+};
+export type Bundle = {
+  id: string;
+  to: string;
+  occasion: string;
+  invite: string; // in the link friends use to add a layer
+  openKey: string; // in the link only the recipient gets
+  hostId: string; // layer id of the organizer
+  layers: Layer[];
+  order?: string[]; // layer ids in unwrap order, fixed when it's sent
+  sentAt?: number;
+  unlockAt?: number;
+  opened: number; // how many layers the recipient has opened
+  firstSeenAt?: number;
+  thanks?: string;
+  createdAt: number;
+};
+export const getBundle = (id: string) => read<Bundle>("bundle:" + id);
+export const putBundle = (b: Bundle) => write("bundle:" + b.id, b);
+export const bundleIdFor = (kind: "inv" | "open", key: string) => read<string>(kind + ":" + key);
+export const indexBundle = (kind: "inv" | "open", key: string, id: string) => write(kind + ":" + key, id);
