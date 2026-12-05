@@ -21,9 +21,10 @@ await host.page.fill("#to", "Ada");
 await host.page.click("#go");
 await host.page.waitForURL(/\/make/);
 ok((await host.page.inputValue("#to")) === "Ada", "landing carries the name into the form");
-await host.page.click("text=🎂 Birthday");
+ok(await host.page.isChecked("input[name=occ][value=christmas]"), "Christmas is the default occasion");
+
 await host.page.fill("#from", "Tunde");
-await host.page.fill("#text", "Ada, ten years of friendship and you still laugh at my worst jokes.\nHappy birthday!");
+await host.page.fill("#text", "Ada, ten years of friendship and you still laugh at my worst jokes.\nMerry Christmas!");
 await host.page.click("label.emo:has-text('💛')");
 await shot(host.page, "g-make");
 await host.page.click("#go");
@@ -35,7 +36,7 @@ ok((await host.page.locator("#parcel .band").count()) === 1, "parcel starts with
 await shot(host.page, "g-room-start");
 
 const friends = [];
-const notes = { Mia: "Remember the rooftop in Lagos? Best night of the year.", Kofi: "You owe me jollof. Happy birthday anyway 😂", Lena: "Thank you for picking up every time I called." };
+const notes = { Mia: "Remember the rooftop in Lagos? Best night of the year.", Kofi: "You owe me jollof. Merry Christmas anyway 😂", Lena: "Thank you for picking up every time I called." };
 for (const n of Object.keys(notes)) {
   const f = await mk(n);
   await f.page.goto(B + "/add/" + invite);
@@ -59,6 +60,8 @@ ok(/Links aren't allowed/.test(lnk.error || ""), "links in a note are refused");
 
 await shot(host.page, "g-room-ready");
 host.page.on("dialog", (d) => d.accept());
+ok(await host.page.isChecked("input[name=when][value=xmas]"), "Christmas morning is the default unlock");
+await host.page.click("label:has(input[name=when][value=now])");
 await host.page.click("#sendbtn");
 await host.page.waitForFunction(() => S && S.sent && S.openKey);
 const key = await host.page.evaluate(() => S.openKey);
@@ -76,7 +79,7 @@ await host.page.waitForFunction(() => S.here === true);
 ok(true, "everyone sees Ada arrive, live");
 await ada.page.waitForFunction(() => /4 friends are watching/.test(document.querySelector("#wtext").textContent));
 ok(true, "Ada sees 4 friends watching");
-ok((await ada.page.textContent("h1")) === "Happy birthday, Ada", "title fits the occasion");
+ok((await ada.page.textContent("h1")) === "Merry Christmas, Ada", "title fits the occasion");
 await shot(ada.page, "g-for-start", false);
 
 for (let i = 0; i < 4; i++) {

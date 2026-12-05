@@ -10,7 +10,7 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 export const MAX_LAYERS = 30;
-export const OCCASIONS = ["birthday", "christmas", "thanks", "farewell", "congrats", "justbecause"] as const;
+export const OCCASIONS = ["christmas", "birthday", "thanks", "farewell", "congrats", "justbecause"] as const;
 export const LAYER_EMOJI = ["🎁", "💛", "🎂", "🌟", "😂", "🥹", "🔥", "🎉", "☕", "🌻", "🎶", "🕊️"];
 export const REACTIONS = ["❤️", "😂", "🥹", "😭", "🔥", "🙏"];
 
@@ -21,7 +21,7 @@ type Ctx = {
 };
 
 const ID = "([A-Za-z0-9_-]{8,24})";
-const occasion = (v: any) => ((OCCASIONS as readonly string[]).includes(v) ? v : "justbecause");
+const occasion = (v: any) => ((OCCASIONS as readonly string[]).includes(v) ? v : "christmas");
 const paper = (v: any, i: number) => ((THEME_IDS as readonly string[]).includes(v) ? v : THEME_IDS[i % THEME_IDS.length]);
 const emoji = (v: any) => (LAYER_EMOJI.includes(v) ? v : "🎁");
 

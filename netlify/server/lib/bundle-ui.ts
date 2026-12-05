@@ -7,8 +7,8 @@ import { BOX_CSS, boxHtml } from "./box3d.ts";
 const LAYER_EMOJI = ["🎁", "💛", "🎂", "🌟", "😂", "🥹", "🔥", "🎉", "☕", "🌻", "🎶", "🕊️"];
 const REACTIONS = ["❤️", "😂", "🥹", "😭", "🔥", "🙏"];
 const OCC: Record<string, { label: string; emoji: string; ph: string; title: (n: string) => string }> = {
+  christmas: { label: "Christmas", emoji: "🎄", ph: "Your favorite moment with them this year.", title: (n) => "Merry Christmas, " + n },
   birthday: { label: "Birthday", emoji: "🎂", ph: "A memory with them, or what you wish for them this year.", title: (n) => "Happy birthday, " + n },
-  christmas: { label: "Christmas", emoji: "🎄", ph: "What made this year better because of them?", title: (n) => "Merry Christmas, " + n },
   thanks: { label: "Thank you", emoji: "🌻", ph: "What did they do, and what did it mean to you?", title: (n) => "Thank you, " + n },
   farewell: { label: "Goodbye", emoji: "🕊️", ph: "What will you miss most?", title: (n) => "We'll miss you, " + n },
   congrats: { label: "Congrats", emoji: "🎉", ph: "What are you proud of them for?", title: (n) => "So proud of you, " + n },
@@ -148,13 +148,23 @@ const emojiPicker = (name: string, sel = "🎁") =>
   `<fieldset class="field" style="border:0;padding:0;margin:0"><legend>Pick an emoji</legend><div class="row">${LAYER_EMOJI.map((e) => `<label class="chip emo"><input type="radio" name="${name}" value="${e}" ${e === sel ? "checked" : ""}><span>${e}</span></label>`).join("")}</div></fieldset>`;
 const paperPicker = (name: string, sel: string) =>
   `<fieldset class="field" style="border:0;padding:0;margin:0"><legend>Your wrapping paper</legend><div class="row">${THEME_IDS.map((t) => `<label class="chip sw" title="${THEMES[t].name}"><input type="radio" name="${name}" value="${t}" ${t === sel ? "checked" : ""} aria-label="${THEMES[t].name}"><span style="${esc(paperVars(t))}"></span></label>`).join("")}</div></fieldset>`;
+const PROMPTS: Record<string, string[]> = {
+  christmas: ["Your favorite moment with them this year.", "What would you wrap for them if money didn't matter?", "A wish for them in 2027.", "The thing they did this year that you'll never forget.", "Why Christmas is better with them around."],
+  birthday: ["A memory with them you still laugh about.", "What you wish for them this year.", "The best thing about them, in one line."],
+  thanks: ["What did they do, and what did it mean to you?", "The moment you knew you could count on them."],
+  farewell: ["What will you miss most?", "Your favorite memory together.", "What you wish for them next."],
+  congrats: ["What are you proud of them for?", "What you always knew they could do."],
+  justbecause: ["Say the thing you keep meaning to say.", "Why you're glad they're in your life."],
+};
 const layerFields = (occ: string, paper: string) => `
  <div class="field"><label for="from">Your name</label><input class="txt" id="from" maxlength="30" autocomplete="given-name" placeholder="First name"></div>
- <div class="field"><label for="text">Your note</label><textarea class="txt" id="text" maxlength="280" placeholder="${esc(OCC[occ].ph)}"></textarea><span class="hint" id="left">280 characters left. Words only, no links.</span></div>
+ <div class="field"><label for="text">Your note</label><textarea class="txt" id="text" maxlength="280" placeholder="${esc(OCC[occ].ph)}"></textarea><div class="row" style="justify-content:space-between;align-items:center"><span class="hint" id="left">280 characters left. Words only, no links.</span><button class="btn small ghost" type="button" id="idea">Need an idea?</button></div></div>
  ${emojiPicker("emoji")}
  ${paperPicker("paper", paper)}`;
-const layerJs = `
+const layerJs = () => `
 var ta=$("#text");ta.addEventListener("input",function(){$("#left").textContent=(280-[...ta.value].length)+" characters left. Words only, no links.";});
+var PROMPTS=${JSON.stringify(PROMPTS)},OCCK=(document.querySelector("input[name=occ]:checked")||{}).value||(window.GOCC||"christmas"),pi=0;
+$("#idea").addEventListener("click",function(){var occ=(document.querySelector("input[name=occ]:checked")||{}).value||OCCK;var l=PROMPTS[occ]||PROMPTS.christmas;ta.placeholder=l[pi++%l.length];if(!ta.value)ta.focus();});
 function picked(n){var r=document.querySelector("input[name="+n+"]:checked");return r?r.value:"";}
 function layerBody(){return {from:$("#from").value.trim(),text:ta.value.trim(),emoji:picked("emoji"),paper:picked("paper")};}
 function check(v){if(!v.from){$("#from").focus();return "Add your name.";}if(!v.text){ta.focus();return "Write a few words for your layer.";}return "";}
@@ -163,7 +173,7 @@ function check(v){if(!v.from){$("#from").focus();return "Add your name.";}if(!v.
 export function makePage(nonce: string, o: { to: string; occasion: string }): string {
   const body = `<header class="top"><a class="logo" href="/">Moi</a></header>
 <main class="col">
-<div><h1 class="big">Wrap a gift together</h1><p class="lede">You write the first layer. Friends add theirs. They unwrap every one, and you all watch it happen live.</p></div>
+<div><h1 class="big">${o.occasion === "christmas" ? "Wrap a Christmas gift together" : "Wrap a gift together"}</h1><p class="lede">You write the first layer. Friends add theirs. On ${o.occasion === "christmas" ? "Christmas morning" : "the day"} they unwrap every one, and you all watch it happen live.</p></div>
 <form id="f" class="sec" novalidate style="gap:18px">
  <div class="tagin"><label for="to">This gift is for</label><input id="to" maxlength="30" value="${esc(o.to)}" placeholder="Their name" autocomplete="off"></div>
  <fieldset class="field" style="border:0;padding:0;margin:0"><legend>What's the occasion?</legend><div class="row">${Object.entries(OCC).map(([k, v]) => `<label class="chip"><input type="radio" name="occ" value="${k}" ${k === o.occasion ? "checked" : ""}><span>${v.emoji} ${v.label}</span></label>`).join("")}</div></fieldset>
@@ -173,7 +183,7 @@ export function makePage(nonce: string, o: { to: string; occasion: string }): st
 </form>
 <p class="note" style="text-align:center">Your layer is opened last, as the heart of the gift. No accounts.</p>
 </main>`;
-  const script = `${HELPERS}${papersJs}${layerJs}
+  const script = `${HELPERS}${papersJs}${layerJs()}
 var PH=${JSON.stringify(Object.fromEntries(Object.entries(OCC).map(([k, v]) => [k, v.ph])))};
 document.querySelectorAll("input[name=occ]").forEach(function(r){r.addEventListener("change",function(){ta.placeholder=PH[r.value];});});
 $("#f").addEventListener("submit",function(e){e.preventDefault();var err=$("#err"),go=$("#go");err.textContent="";
@@ -182,7 +192,7 @@ $("#f").addEventListener("submit",function(e){e.preventDefault();var err=$("#err
   v.to=to;v.occasion=picked("occ");go.disabled=true;go.textContent="Wrapping…";
   post("/api/gifts",v).then(function(r){save(r.id,r.lid,r.token);location.href="/g/"+r.id;}).catch(function(x){err.textContent=x.message;go.disabled=false;go.textContent="Wrap the first layer";});
 });`;
-  return shell({ title: "Wrap a gift together", body, script, nonce, extraCss: CSS });
+  return shell({ title: "Wrap a Christmas gift together", body, script, nonce, extraCss: CSS });
 }
 
 export function addPage(nonce: string, g: { invite: string; id: string; to: string; occasion: string; host: string; count: number; sent: boolean; full: boolean; papers: string[] }): string {
@@ -207,7 +217,7 @@ ${
 </main>`;
   const script = closed
     ? ""
-    : `${HELPERS}${papersJs}${layerJs}var INV=${JSON.stringify(g.invite)},GID=${JSON.stringify(g.id)};
+    : `var GOCC=${JSON.stringify(g.occasion)};${HELPERS}${papersJs}${layerJs()}var INV=${JSON.stringify(g.invite)},GID=${JSON.stringify(g.id)};
 try{var mine=JSON.parse(localStorage.getItem("moi:g:"+GID)||"null");if(mine){location.replace("/g/"+GID);}}catch(e){}
 document.querySelectorAll("input[name=paper]").forEach(function(r){r.addEventListener("change",function(){wrapWith($("#yourband"),r.value);$("#yourband").style.opacity="1";});});
 $("#from").addEventListener("input",function(){$("#yourband b").textContent=$("#from").value.trim()||"You?";$("#yourband").style.opacity="1";});
@@ -234,7 +244,7 @@ export function roomPage(nonce: string, id: string, to: string): string {
  <section class="sec" id="sendbox" hidden>
   <h2 id="sendh"></h2>
   <p class="note" id="sendnote"></p>
-  <fieldset class="field" style="border:0;padding:0;margin:0"><legend>When can they open it?</legend><div class="row"><label class="chip"><input type="radio" name="when" value="now" checked><span>Right away</span></label><label class="chip"><input type="radio" name="when" value="later"><span>At a set time</span></label></div></fieldset>
+  <fieldset class="field" style="border:0;padding:0;margin:0"><legend>When can they open it?</legend><div class="row"><label class="chip" id="xmaschip"><input type="radio" name="when" value="xmas"><span>🎄 Christmas morning</span></label><label class="chip"><input type="radio" name="when" value="now"><span>Right away</span></label><label class="chip"><input type="radio" name="when" value="later"><span>Pick a time</span></label></div><span class="hint" id="whenhint"></span></fieldset>
   <div class="field" id="atwrap" hidden><label for="at">Opens at</label><input class="txt" type="datetime-local" id="at"></div>
   <p class="err" id="senderr" role="alert"></p>
   <button class="btn" id="sendbtn" type="button"></button>
@@ -301,7 +311,7 @@ function paint(first){
   var inv=location.origin+"/add/"+S.invite;
   $("#invite").hidden=S.sent;
   $("#invnote").textContent="The more friends, the more layers "+S.to+" gets to unwrap.";
-  $("#wa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent("We're wrapping a gift for "+S.to+" "+o.e+" Add your layer (takes a minute):\\n"+inv),"_blank","noopener");};
+  $("#wa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent((S.occasion==="christmas"?"We're wrapping a Christmas gift for "+S.to+" 🎄 Add your layer (takes a minute). They open it on Christmas morning and we all watch:\\n":"We're wrapping a gift for "+S.to+" "+o.e+" Add your layer (takes a minute):\\n")+inv),"_blank","noopener");};
   $("#cl").onclick=function(){copy(inv,"Invite link copied");};
   // mine
   if(!editing){var mc=$("#minecard");mc.textContent="";mc.appendChild(card({paper:S.me.paper,emoji:S.me.emoji,text:S.me.text,from:S.me.from}));}
@@ -313,7 +323,7 @@ function paint(first){
   // to link (host, after sent)
   var tb=$("#tobox");tb.hidden=!(S.isHost&&S.sent&&S.openKey&&!S.seen);
   if(!tb.hidden){var tl=location.origin+"/for/"+S.openKey;$("#toh").textContent="Now send this to "+S.to;$("#tonote").textContent="Only "+S.to+" should get this link."+(S.unlockAt?" They can open it from "+fmt(S.unlockAt)+".":"");$("#tolink").textContent=tl;
-    $("#towa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent((S.unlockAt?"Something's waiting for you 🎁 You can open it on "+fmt(S.unlockAt)+":\\n":"Something's waiting for you 🎁 Open it here:\\n")+tl),"_blank","noopener");};
+    $("#towa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent((S.unlockAt&&S.occasion==="christmas"?"Something's waiting for you under the tree 🎄 It opens on Christmas morning:\\n":S.unlockAt?"Something's waiting for you 🎁 You can open it on "+fmt(S.unlockAt)+":\\n":"Something's waiting for you 🎁 Open it here:\\n")+tl),"_blank","noopener");};
     $("#tocopy").onclick=function(){copy(tl,"Link copied");};}
   // lede
   $("#lede").textContent=!S.sent?(S.isHost?"Invite friends to add a layer, then send it.":"Your layer is in. When it's sent, you'll watch "+S.to+" unwrap it live, right here."):(S.opened>=n?S.to+" unwrapped every layer.":(S.unlockAt&&S.unlockAt>S.now?"It opens "+fmt(S.unlockAt)+". Keep this page; you'll watch it live.":"Keep this page open to watch "+S.to+" unwrap it."));
@@ -335,8 +345,11 @@ $("#ecancel").addEventListener("click",function(){editing=false;$("#editf").hidd
 $("#editf").addEventListener("submit",function(e){e.preventDefault();var t=$("#etext").value.trim();if(!t){$("#eerr").textContent="Write a few words.";return;}
   var em=document.querySelector("input[name=eemoji]:checked"),pp=document.querySelector("input[name=epaper]:checked");
   post("/api/gifts/"+ID+"/me",{text:t,emoji:em?em.value:"🎁",paper:pp?pp.value:"confetti"},H(),"PUT").then(function(){editing=false;$("#editf").hidden=true;$("#minecard").hidden=false;$("#eerr").textContent="";toast("Saved");}).catch(function(x){$("#eerr").textContent=x.message;});});
-document.querySelectorAll("input[name=when]").forEach(function(r){r.addEventListener("change",function(){$("#atwrap").hidden=r.value!=="later"||!r.checked;if(r.value==="later"&&r.checked){var d=new Date(Date.now()+864e5);d.setMinutes(0,0,0);var pad=function(x){return String(x).padStart(2,"0");};$("#at").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":00";}});});
-$("#sendbtn").addEventListener("click",function(){var err=$("#senderr");err.textContent="";var later=document.querySelector("input[name=when]:checked").value==="later",at=null;
+function xmasAt(){var n=new Date(),d=new Date(n.getFullYear(),11,25,8,0,0);if(d.getTime()<=Date.now())d=new Date(n.getFullYear()+1,11,25,8,0,0);return d.getTime();}
+(function(){var r=document.querySelector("input[name=when][value=xmas]"),days=Math.ceil((xmasAt()-Date.now())/864e5);if(days>40){r=document.querySelector("input[name=when][value=now]");}r.checked=true;whenHint();})();
+function whenHint(){var v=document.querySelector("input[name=when]:checked").value;$("#whenhint").textContent=v==="xmas"?"Sealed until 8am on Christmas Day, your time ("+fmt(xmasAt())+"). Everyone watches it open.":v==="now"?"They can open it as soon as you send the link.":"";}
+document.querySelectorAll("input[name=when]").forEach(function(r){r.addEventListener("change",function(){whenHint();$("#atwrap").hidden=r.value!=="later"||!r.checked;if(r.value==="later"&&r.checked){var d=new Date(Date.now()+864e5);d.setMinutes(0,0,0);var pad=function(x){return String(x).padStart(2,"0");};$("#at").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":00";}});});
+$("#sendbtn").addEventListener("click",function(){var err=$("#senderr");err.textContent="";var wv=document.querySelector("input[name=when]:checked").value,later=wv==="later",at=wv==="xmas"?xmasAt():null;
   if(later){var v=$("#at").value;if(!v){err.textContent="Pick a date and time.";return;}at=new Date(v).getTime();if(!(at>Date.now())){err.textContent="Pick a time in the future.";return;}}
   if(!confirm(S.total<2?"Send it with only your layer? No one can add one afterwards.":"Send it now? No one can add a layer afterwards."))return;
   var b=$("#sendbtn");b.disabled=true;post("/api/gifts/"+ID+"/send",{unlockAt:at},H()).then(function(){confetti(["#D62839","#F2B544","#fff","#1F9D6B"],90,.5);}).catch(function(x){err.textContent=x.message;b.disabled=false;});});
@@ -395,7 +408,7 @@ function paint(first){
   var dots=$("#dots");dots.textContent="";S.papers.forEach(function(p,i){var d=el("i",i<S.opened?"off":"");wrapWith(d,p);dots.appendChild(d);});
   if(first){wrapWith(scene,S.papers[Math.min(S.opened,S.papers.length-1)]);if(S.opened>=S.total){V("--lift","1");}}
   if(S.opened>=S.total){showEnd(first);return;}
-  if(locked()){$("#sub").textContent=S.total+" friends wrapped something for you, one layer each. It isn't ready to open yet.";$("#waitbox").hidden=false;$("#holdbox").hidden=true;tickCount();return;}
+  if(locked()){$("#sub").textContent=S.occasion==="christmas"?S.total+(S.total===1?" friend":" friends")+" wrapped something for you, one layer each. It's sealed until Christmas morning 🎄":S.total+(S.total===1?" friend":" friends")+" wrapped something for you, one layer each. It isn't ready to open yet.";$("#waitbox").hidden=false;$("#holdbox").hidden=true;tickCount();return;}
   $("#waitbox").hidden=true;
   if(!busy){
     var left=S.total-S.opened;

@@ -78,14 +78,14 @@ export function landing(nonce: string): string {
 <section class="story" id="story" aria-label="How it works">
  <div class="pin" id="pin">
   <div class="slots">
-   <div class="slot" id="s0"><h1>One gift, wrapped by everyone.</h1><p>Each friend adds a layer. They unwrap them one by one, and you all watch it happen live.</p></div>
+   <div class="slot" id="s0"><h1>This Christmas, wrap one gift together.</h1><p>Each friend adds a layer. On Christmas morning they unwrap them one by one, and you all watch it live.</p></div>
    <div class="slot" id="s1"><h2>Every friend adds a layer.</h2><p>A note, a memory, an inside joke. Nobody sees the others' until it's opened.</p></div>
-   <div class="slot" id="s2"><h2>It stays sealed until the moment.</h2><p>Send it now, or set it to open on their birthday at 9am. It won't open a second early.</p></div>
+   <div class="slot" id="s2"><h2>Sealed until Christmas morning.</h2><p>Send it today. It stays wrapped until 8am on the 25th, and it won't open a second early.</p></div>
    <div class="slot" id="s3"><h2>Then everyone watches them open it.</h2><p>Every phone lights up as each layer comes off, and their reactions fly back to you.</p></div>
   </div>
   <div class="stage" id="stage">
    ${box}
-   <form class="cta" id="cta" action="/make" method="get">
+   <form class="cta" id="cta" action="/make" method="get"><input type="hidden" name="for" value="christmas">
      <div class="bigtag" id="tagwrap">${tagInput("to")}</div>
      <button class="btn" id="go" type="submit">Wrap a gift together</button>
    </form>
@@ -95,17 +95,17 @@ export function landing(nonce: string): string {
  </div>
 </section>
 <section class="finale" id="make">
- <h2>Who deserves a gift from everyone?</h2>
- <form class="row" action="/make" method="get">
+ <h2>Who deserves a gift from everyone this Christmas?</h2>
+ <form class="row" action="/make" method="get"><input type="hidden" name="for" value="christmas">
    <div class="ft">${tagInput("to2")}</div>
    <button class="btn" id="go2" type="submit">Wrap a gift together</button>
  </form>
- <p class="fine" style="padding:0;max-width:30em;color:var(--muted)">Birthdays, Christmas, a goodbye, a thank-you. No accounts, no apps, no money. Built on Netlify Server for Netlify Unwrapped.</p>
+ <p class="fine" style="padding:0;max-width:30em;color:var(--muted)">For family, friends far away, or the office. Works for birthdays and goodbyes too. No accounts, no apps, no money. Built on Netlify Server for Netlify Unwrapped.</p>
 </section>`;
 
   const script = `
 ${HELPERS}
-var THEMES=${JSON.stringify(themes)};var ORDER=[0,1,2,3,4,5,0];var OPEN=Date.now()+2*864e5+3*36e5+1440e3;
+var THEMES=${JSON.stringify(themes)};var ORDER=[0,1,2,3,4,5,0];var NOW=new Date(),OPEN=new Date(NOW.getFullYear(),11,25,8).getTime();if(OPEN<Date.now())OPEN=new Date(NOW.getFullYear()+1,11,25,8).getTime();
 var story=$("#story"),pin=$("#pin"),stage=$("#stage"),scene=$(".scene"),tag=$("#tagwrap"),cta=$("#cta"),flip=$("#codeflip"),hint=$("#hint");
 var slots=[$("#s0"),$("#s1"),$("#s2"),$("#s3")];
 var to=$("#to"),to2=$("#to2"),go=$("#go"),go2=$("#go2"),winfor=$("#winfor"),winh=$("#winh"),flipk=$("#flipk"),flipv=$("#codeText");
@@ -140,7 +140,7 @@ function update(){
     setSlot(slots[3],seg(p,.55,.62));
     var tv=1-seg(p,.03,.09);cta.style.opacity=tv;cta.style.transform="translateY("+((1-tv)*24)+"px)";cta.style.visibility=tv<.02?"hidden":"visible";
     var cv=seg(p,.11,.16)*(1-seg(p,.52,.57));flip.style.opacity=cv;flip.style.transform="translateX(-50%) translateY("+((1-cv)*26)+"px) rotate(-3deg)";
-    if(p>.31){flipk.textContent="Opens in";var ms=OPEN-Date.now()-Math.round((p-.31)*4e6),s=Math.max(0,Math.floor(ms/1000));flipv.textContent=Math.floor(s/86400)+"d "+String(Math.floor(s%86400/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}else{flipk.textContent="Layer from";flipv.textContent=NAMES[Math.max(0,cur)]||"You";}
+    if(p>.31){flipk.textContent="Christmas morning in";var ms=OPEN-Date.now(),s=Math.max(0,Math.floor(ms/1000));flipv.textContent=Math.floor(s/86400)+"d "+String(Math.floor(s%86400/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}else{flipk.textContent="Layer from";flipv.textContent=NAMES[Math.max(0,cur)]||"You";}
     hint.style.opacity=1-seg(p,0,.03);
   }
   var shake=reduce?0:seg(p,.55,.63)*(1-seg(p,.66,.70));
@@ -148,10 +148,10 @@ function update(){
   var lift=reduce?1:easeOut(seg(p,.64,.80)),rise=reduce?1:easeOut(seg(p,.76,.93));
   var yaw=-28+(reduce?0:16*p)+mx;
   var st=scene.style;st.setProperty("--yaw",yaw+"deg");st.setProperty("--lift",lift);st.setProperty("--rise",rise);st.setProperty("--rock",rock+"deg");st.setProperty("--bow",bow+"deg");
-  var full="Happy birthday!",n=Math.round(full.length*seg(p,.82,.95));winh.textContent=full.slice(0,reduce?full.length:n);
+  var full="Merry Christmas!",n=Math.round(full.length*seg(p,.82,.95));winh.textContent=full.slice(0,reduce?full.length:n);
 }
 window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);
 update();
 `;
-  return shell({ title: "Moi: one gift, wrapped by everyone", body, script, nonce, bodyAttrs: "", extraCss: CSS } as any);
+  return shell({ title: "Moi: wrap one Christmas gift together", body, script, nonce, bodyAttrs: "", extraCss: CSS } as any);
 }

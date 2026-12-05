@@ -1,6 +1,6 @@
-# Moi: one gift, wrapped by everyone
+# Moi: wrap one Christmas gift together
 
-Moi is a group gift you open live. One person starts a gift for someone. Friends each add a layer: a short note, a memory, an inside joke. The person it's for unwraps the layers one at a time, and everyone who wrapped one watches it happen on their own phone, with reactions flying back.
+Moi is a Christmas gift the whole group wraps together, opened live on Christmas morning. One person starts a gift for someone. Friends each add a layer: a short note, a memory, an inside joke. The person it's for unwraps the layers one at a time, and everyone who wrapped one watches it happen on their own phone, with reactions flying back.
 
 Built for **Netlify Unwrapped 2026, week 1** on **Netlify Server**.
 
