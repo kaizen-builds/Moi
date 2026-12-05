@@ -1,0 +1,22 @@
+{
+  "name": "nook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Give someone their first website. Wrap it, send a code, they unwrap it live.",
+  "scripts": {
+    "dev": "netlify dev",
+    "dev:local": "tsx dev/server.ts",
+    "attack": "node test/santa-attack.mjs",
+    "test": "node test/santa.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  },
+  "devDependencies": {
+    "@netlify/server": "latest"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
